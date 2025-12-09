@@ -6,7 +6,7 @@ import {
   ReactiveFormsModule
 } from '@angular/forms';
 import { Component, inject, OnInit } from '@angular/core';
-import { DatePipe, CurrencyPipe, formatDate } from '@angular/common';
+import { DatePipe, CurrencyPipe, formatDate, AsyncPipe, NgFor } from '@angular/common';
 import { NgbDatepickerModule, NgbDateStruct, NgbDropdownModule } from '@ng-bootstrap/ng-bootstrap';
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 import {
@@ -22,15 +22,19 @@ import {
   NgxDatatableDefaultDirective,
   NgxDatatableListDirective,
   ModalCloseDirective,
-  ModalComponent
+  ModalComponent,
+  ThemeSharedModule
 } from '@abp/ng.theme.shared';
-import { BookService, BookDto, bookTypeOptions } from '../proxy/books';
+import { BookService, BookDto, bookTypeOptions, AuthorLookupDto } from '../proxy/books';
+import { map, Observable } from 'rxjs';
 
 @Component({
   selector: 'app-book',
   templateUrl: './book.component.html',
+  standalone: true,
   imports: [
     FormsModule,
+    NgFor,
     ReactiveFormsModule,
     NgbDatepickerModule,
     NgxDatatableModule,
@@ -43,7 +47,8 @@ import { BookService, BookDto, bookTypeOptions } from '../proxy/books';
     ModalCloseDirective,
     LocalizationPipe,
     DatePipe,
-    CurrencyPipe
+    CurrencyPipe,
+    AsyncPipe
   ],
   providers: [ListService],
 })
@@ -56,8 +61,14 @@ export class BookComponent implements OnInit {
   book = { items: [], totalCount: 0 } as PagedResultDto<BookDto>;
   selectedBook = {} as BookDto; // declare selectedBook
   form: FormGroup;
+  authors$: Observable<AuthorLookupDto[]>;
   bookTypes = bookTypeOptions;
   isModalOpen = false;
+
+  constructor() {
+    this.authors$ = this.bookService.getAuthorLookup().pipe(map((r) => r.items));
+    console.log(this.authors$);
+  }
 
   ngOnInit() {
     const bookStreamCreator = query => this.bookService.getList(query);
@@ -91,6 +102,7 @@ export class BookComponent implements OnInit {
 
   buildForm() {
     this.form = this.fb.group({
+      authorId: [this.selectedBook.authorId || null, Validators.required],
       name: [this.selectedBook.name || '', Validators.required],
       type: [this.selectedBook.type || null, Validators.required],
       publishDate: [

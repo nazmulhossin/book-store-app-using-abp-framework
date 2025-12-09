@@ -4,6 +4,7 @@
     "AppName": "BookStore",
     "Menu:BookStore": "Book Store",
     "Menu:Books": "Books",
+    "Menu:Authors": "Authors",
     "Actions": "Actions",
     "Close": "Close",
     "Delete": "Delete",

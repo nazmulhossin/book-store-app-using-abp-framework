@@ -28,7 +28,7 @@ function configureRoutes() {
     {
       path: '/books',
       name: '::Menu:Books',
-      iconClass: 'fas fa-book',
+      parentName: '::Menu:BookStore',
       layout: eLayoutType.application,
       requiredPolicy: 'BookStore.Books',
     },
